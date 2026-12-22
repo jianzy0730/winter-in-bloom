@@ -84,7 +84,9 @@ textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;b
 .book-jump-grid{justify-items:center;row-gap:3px}
 .book-jump-grid button{margin:0;padding:0;width:34px;height:34px;border:0;border-radius:50%;font:14px Georgia,serif;color:#a15348}
 .book-jump-grid button:disabled{opacity:.25;color:#aa9789}
-.book-jump-grid button.current{background:#a15348;color:#fff9ef}
+.book-jump-grid button.recorded{background:#765348;color:#fff9ef}
+.book-jump-grid button.makeup{color:#b34035}
+.book-jump-grid button.current{box-shadow:0 0 0 1px #c39082}
 .book-jump-entry{display:flex;width:100%;justify-content:space-between;border:0;border-bottom:1px solid #eee0d4;margin:0;padding:10px 2px;color:#77594e;font:15px Georgia,serif}
 .book-jump-entry:hover{transform:none;color:#a15348;background:#f9eee6}
 .book-jump-entry span{color:#bb9889}
@@ -106,11 +108,12 @@ textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;b
 .calendar-grid button{position:relative;width:37px;height:37px;padding:0;margin:0;border:1px solid transparent;border-radius:50%;font:15px Georgia,serif;color:#654f44}
 .calendar-grid button:not(:disabled){color:#b34035}
 .calendar-grid button:not(:disabled):hover{background:#f4e4da;transform:none}
+.calendar-grid button.painted:not(:disabled):hover{background:#64453b;color:#fffaf2}
 .calendar-grid button.today{border-color:#ceada0}
 .calendar-grid button.selected{background:#a95348;color:#fff;border-color:#a95348}
 .calendar-grid button:disabled{opacity:.30;color:#a79388;cursor:not-allowed}
-.calendar-grid button.painted:disabled{opacity:1;background:#765348;color:#fffaf2;border-color:#765348}
-.calendar-grid button.painted.today:disabled{box-shadow:0 0 0 2px #fffaf2,0 0 0 3px #ba897c}
+.calendar-grid button.painted{opacity:1;background:#765348;color:#fffaf2;border-color:#765348}
+.calendar-grid button.painted.today{box-shadow:0 0 0 2px #fffaf2,0 0 0 3px #ba897c}
 .calendar-legend{display:flex;align-items:center;gap:6px;font-size:12px;color:#a58c80;margin:19px 0 0}
 .legend-dot{width:12px;height:12px;border-radius:50%;background:#765348}
 .legend-red{color:#b34035;margin-left:8px}
@@ -142,12 +145,12 @@ footer{bottom:3%}canvas{height:calc(100% - 86px)}#msg{bottom:calc(3% + 67px)}
 <div id="bookText" class="book-text"></div>
 <div class="book-actions"><button id="bookOpen">查看这篇</button><span id="bookPage"></span></div>
 </div>
-<div class="book-jump-page" id="bookJumpPage" hidden><div class="book-jump-heading"><span>寻一日旧时光</span><button id="bookJumpBack">返回</button></div><p>选一个日期，翻到那一页</p><div class="book-jump-month"><button id="jumpPrev" aria-label="上个月">‹</button><span id="jumpMonth"></span><button id="jumpNext" aria-label="下个月">›</button></div><div class="book-jump-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div id="bookJumpList" class="book-jump-grid"></div></div>
-<div class="book-controls"><button id="bookPrev" aria-label="上一篇">‹ 上一篇</button><button id="bookJump">寻一日 ▾</button><button id="bookNext" aria-label="下一篇">下一篇 ›</button></div>
+<div class="book-jump-page" id="bookJumpPage" hidden><div class="book-jump-heading"><span>选择日期</span><button id="bookJumpBack">返回</button></div><p>深色查看日记 · 红色补画花瓣</p><div class="book-jump-month"><button id="jumpPrev" aria-label="上个月">‹</button><span id="jumpMonth"></span><button id="jumpNext" aria-label="下个月">›</button></div><div class="book-jump-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div id="bookJumpList" class="book-jump-grid"></div></div>
+<div class="book-controls"><button id="bookPrev" aria-label="上一篇">‹ 上一篇</button><button id="bookJump">日历 ▾</button><button id="bookNext" aria-label="下一篇">下一篇 ›</button></div>
 <p class="notebook-foot">写在这一瓣，也留在这个浏览器</p>
 </div></dialog><dialog id="calendarDialog" aria-labelledby="calendarTitle">
 <div class="calendar-heading"><div><small>一瓣一日 · 岁岁消寒</small><h2 id="calendarTitle">消寒日历</h2></div><button id="calendarClose" aria-label="关闭日历">×</button></div>
-<p class="calendar-caption">选择今天，或补画错过的日子</p>
+<p class="calendar-caption">深色查看日记 · 红色补画花瓣</p>
 <div class="calendar-month"><button id="prevMonth" aria-label="上个月">‹</button><strong id="monthTitle"></strong><button id="nextMonth" aria-label="下个月">›</button></div>
 <div class="calendar-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
 <div id="calendarGrid" class="calendar-grid"></div>
@@ -278,9 +281,9 @@ function renderCalendar(){
   let date=calendarYear+'-'+String(calendarMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')
   let b=document.createElement('button'),filled=paintedDays[date]!==undefined
   b.type='button';b.textContent=d;b.classList.toggle('today',date===today);b.classList.toggle('selected',date===paintDate&&!filled);b.classList.toggle('painted',filled)
-  b.disabled=date<start||date>today||filled
-  b.setAttribute('aria-label',date+(filled?'，已上色':date>today?'，未到日期':date<start?'，不在消寒期内':'，可上色'))
-  b.onclick=()=>{paintDate=date;updateDates();calendar.close()}
+  b.disabled=date<start||date>today
+  b.setAttribute('aria-label',date+(filled?'，查看日记':date>today?'，未到日期':date<start?'，不在消寒期内':'，可上色'))
+  b.onclick=()=>{calendar.close();if(filled){openDiary(date)}else{paintDate=date;updateDates()}}
   grid.append(b)
  }
 }
@@ -376,21 +379,36 @@ function getNotebookDays(){
  return [...days].sort().reverse()
 }
 let bookDates=[],bookIndex=0,jumpYear=year,jumpMonth=Number(today.slice(5,7))-1
+function paintMapForSeason(y){
+ if(y===viewSeason)return paintedDays
+ try{return JSON.parse(localStorage.getItem('winter-in-bloom.season.'+y))?.days||{}}catch{return {}}
+}
 function renderJumpCalendar(){
  let grid=$('#bookJumpList');grid.replaceChildren()
- let serial=jumpYear*12+jumpMonth
- let earliest=bookDates.at(-1),latest=bookDates[0]
- let earliestMonth=earliest?Number(earliest.slice(0,4))*12+Number(earliest.slice(5,7))-1:serial
- let latestMonth=latest?Number(latest.slice(0,4))*12+Number(latest.slice(5,7))-1:serial
+ let serial=jumpYear*12+jumpMonth, candidates=[...bookDates]
+ if(open)candidates.push(start,today)
+ let months=candidates.map(d=>Number(d.slice(0,4))*12+Number(d.slice(5,7))-1)
+ let earliestMonth=months.length?Math.min(...months):serial,latestMonth=months.length?Math.max(...months):serial
  $('#jumpMonth').textContent=jumpYear+' 年 '+(jumpMonth+1)+' 月'
  $('#jumpPrev').disabled=serial<=earliestMonth;$('#jumpNext').disabled=serial>=latestMonth
  for(let i=0;i<new Date(Date.UTC(jumpYear,jumpMonth,1)).getUTCDay();i++)grid.append(document.createElement('span'))
  let count=new Date(Date.UTC(jumpYear,jumpMonth+1,0)).getUTCDate()
  for(let d=1;d<=count;d++){
   let date=jumpYear+'-'+String(jumpMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')
-  let b=document.createElement('button');b.textContent=d;b.disabled=!bookDates.includes(date);b.classList.toggle('current',date===bookDates[bookIndex])
-  b.setAttribute('aria-label',date+(b.disabled?'，没有记录':'，跳到这一天'))
-  b.onclick=()=>{bookIndex=bookDates.indexOf(date);$('#bookJumpBack').click();renderBook()}
+  let y=Number(date.slice(0,4)),recordSeason=date>=solstice(y)?y:y-1
+  let isPainted=paintMapForSeason(recordSeason)[date]!==undefined
+  let hasRecord=bookDates.includes(date),canPaint=open&&date>=start&&date<=today&&!isPainted
+  let b=document.createElement('button');b.textContent=d;b.disabled=!(isPainted||hasRecord||canPaint)
+  b.classList.toggle('current',date===bookDates[bookIndex]);b.classList.toggle('recorded',isPainted)
+  b.classList.toggle('makeup',canPaint)
+  b.setAttribute('aria-label',date+(canPaint?'，补画这一天':(isPainted||hasRecord)?'，查看日记':'，没有记录'))
+  b.onclick=()=>{
+   if(canPaint){
+    if(viewSeason!==season){viewSeason=season;key='winter-in-bloom.season.'+season;loadSeason();populateYears();years.value=String(season)}
+    paintDate=date;updateDates();draw();notebook.close()
+    modal('补画 '+date,'选择一种颜色，再点一片空白花瓣。画好后就可以写下这一天的日记。')
+   }else{bookIndex=bookDates.indexOf(date);if(bookIndex>=0){$('#bookJumpBack').click();renderBook()}}
+  }
   grid.append(b)
  }
 }
@@ -411,7 +429,7 @@ function renderBook(){
  $('#bookOpen').textContent=date===today?'查看或编辑':'查看这篇'
  $('#bookPrev').disabled=!date||bookIndex===0
  $('#bookNext').disabled=!date||bookIndex===bookDates.length-1
- jump.disabled=!date
+ jump.disabled=!date&&!open
  renderJumpCalendar()
 }
 function showNotebook(){
@@ -419,7 +437,7 @@ function showNotebook(){
 }
 $('#bookPrev').onclick=()=>{if(bookIndex>0){bookIndex--;renderBook()}}
 $('#bookNext').onclick=()=>{if(bookIndex<bookDates.length-1){bookIndex++;renderBook()}}
-$('#bookJump').onclick=()=>{let date=bookDates[bookIndex];if(date){jumpYear=Number(date.slice(0,4));jumpMonth=Number(date.slice(5,7))-1}renderJumpCalendar();$('#bookPaper').hidden=true;$('#bookJumpPage').hidden=false;$('#bookPrev').hidden=true;$('#bookNext').hidden=true;$('#bookJump').hidden=true}
+$('#bookJump').onclick=()=>{let date=bookDates[bookIndex]||today;if(date){jumpYear=Number(date.slice(0,4));jumpMonth=Number(date.slice(5,7))-1}renderJumpCalendar();$('#bookPaper').hidden=true;$('#bookJumpPage').hidden=false;$('#bookPrev').hidden=true;$('#bookNext').hidden=true;$('#bookJump').hidden=true}
 $('#bookJumpBack').onclick=()=>{$('#bookJumpPage').hidden=true;$('#bookPaper').hidden=false;$('#bookPrev').hidden=false;$('#bookNext').hidden=false;$('#bookJump').hidden=false}
 $('#bookOpen').onclick=()=>{if(bookDates[bookIndex])jumpToEntry(bookDates[bookIndex])}
 $('#diaryOpen').onclick=showNotebook
