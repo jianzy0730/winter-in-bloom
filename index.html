@@ -55,9 +55,10 @@ textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;b
 .calendar-grid button.today{border-color:#ceada0}
 .calendar-grid button.selected{background:#a95348;color:#fff;border-color:#a95348}
 .calendar-grid button:disabled{opacity:.30;color:#a79388;cursor:not-allowed}
-.calendar-grid button.painted:after{content:'';position:absolute;bottom:3px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#ad594c}
+.calendar-grid button.painted:disabled{opacity:1;background:#765348;color:#fffaf2;border-color:#765348}
+.calendar-grid button.painted.today:disabled{box-shadow:0 0 0 2px #fffaf2,0 0 0 3px #ba897c}
 .calendar-legend{display:flex;align-items:center;gap:6px;font-size:12px;color:#a58c80;margin:19px 0 0}
-.legend-dot{width:5px;height:5px;border-radius:50%;background:#ad594c}
+.legend-dot{width:12px;height:12px;border-radius:50%;background:#765348}
 .legend-ring{width:12px;height:12px;border-radius:50%;border:1px solid #ceada0;margin-left:8px}
 .legend-muted{margin-left:auto}
 
