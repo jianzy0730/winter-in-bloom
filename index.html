@@ -14,10 +14,10 @@ button:disabled{opacity:.35;cursor:default;transform:none}
 svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
 nav{position:absolute;top:4%;right:4%;display:flex;gap:12px;align-items:center;z-index:2}
 #years{font:inherit;color:#70574b;background:#fffaf1e8;border:1px solid #d8c4b6;border-radius:22px;padding:7px}
-#datePicker{position:absolute;top:12%;left:4%;z-index:2;font:inherit;color:#70574b;background:#fffaf1e8;border:1px solid #d8c4b6;border-radius:22px;padding:7px;max-width:190px}
+#datePicker{position:absolute;top:12%;left:4%;z-index:2;font:inherit;color:#70574b;background:#fffaf1e8;border:1px solid #d8c4b6;border-radius:22px;padding:7px;max-width:190px;white-space:nowrap;display:flex;gap:8px;padding:8px 15px;box-shadow:0 4px 16px #74514410}
 #zoom{position:absolute;top:4%;left:4%;border:1px solid #d8c4b6;background:#fffaf1e8;border-radius:22px;padding:7px 14px;z-index:2}
 canvas.zoomed{touch-action:none;cursor:grab}
-@media(max-width:760px){#datePicker{top:65px;left:12px;font-size:14px;max-width:155px}#zoom{top:auto;bottom:100px;left:12px;font-size:14px} #years{font-size:14px;max-width:115px}nav{gap:2px}}
+@media(max-width:760px){#datePicker{top:auto;bottom:100px;left:auto;right:12px;font-size:14px;max-width:none}#zoom{top:auto;bottom:100px;left:12px;font-size:14px} #years{font-size:14px;max-width:115px}nav{gap:2px}}
 footer{position:absolute;bottom:4%;width:100%;display:flex;justify-content:center}
 section{display:flex;align-items:center;gap:10px;border-radius:60px;padding:14px 22px;background:#fffaf1dc;border:1px solid #a37d532e;box-shadow:0 7px 28px #75482713, inset 0 0 0 4px #fffaf1}
 #colors{display:flex;gap:10px}
@@ -37,6 +37,30 @@ dialog[open]{animation:arrive .25s ease both}
 #diaryText{background:#fffdf8;border:1px solid #eadbd0;border-radius:12px;line-height:1.8;min-width:0;outline-color:#c58d7e}
 
 textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;border:1px solid #cbb8aa;border-radius:8px;background:#fffdfa;font:inherit;resize:vertical} input{padding:7px;border:1px solid #cbb8aa;border-radius:6px;font:inherit} dialog::backdrop{background:#39281f55}
+
+#calendarDialog{width:min(91vw,390px);padding:29px 30px 24px;background:#fffaf2}
+.calendar-heading{display:flex;justify-content:space-between;align-items:flex-start}
+.calendar-heading small{color:#b18d7e;letter-spacing:.16em;font-size:12px}
+.calendar-heading h2{font-size:26px;letter-spacing:.16em}
+#calendarClose{font:28px/1 sans-serif;border:0;color:#9b8175;margin:0;padding:2px 4px}
+.calendar-caption{font-size:14px;color:#a08b7f;margin:8px 0 18px}
+.calendar-month{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eadbd1;padding-top:12px}
+.calendar-month strong{font-weight:normal;letter-spacing:.12em}
+.calendar-month button{border:0;font:25px/1 serif;color:#aa7668;margin:0;padding:4px 12px}
+.calendar-week,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.calendar-week{font-size:12px;color:#b7a397;margin:8px 0}
+.calendar-grid{row-gap:5px;justify-items:center}
+.calendar-grid button{position:relative;width:37px;height:37px;padding:0;margin:0;border:1px solid transparent;border-radius:50%;font:15px Georgia,serif;color:#654f44}
+.calendar-grid button:not(:disabled):hover{background:#f4e4da;transform:none}
+.calendar-grid button.today{border-color:#ceada0}
+.calendar-grid button.selected{background:#a95348;color:#fff;border-color:#a95348}
+.calendar-grid button:disabled{opacity:.30;color:#a79388;cursor:not-allowed}
+.calendar-grid button.painted:after{content:'';position:absolute;bottom:3px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#ad594c}
+.calendar-legend{display:flex;align-items:center;gap:6px;font-size:12px;color:#a58c80;margin:19px 0 0}
+.legend-dot{width:5px;height:5px;border-radius:50%;background:#ad594c}
+.legend-ring{width:12px;height:12px;border-radius:50%;border:1px solid #ceada0;margin-left:8px}
+.legend-muted{margin-left:auto}
+
 h2{margin:0;font-weight:normal}
 dialog button{border-bottom:1px solid #ad493a;color:#ad493a;margin-right:15px}
 #msg{position:absolute;bottom:calc(4% + 87px);text-align:center;width:100%;pointer-events:none}
@@ -47,14 +71,21 @@ section{padding:12px 11px;gap:0}#colors{gap:2vw}#colors button{width:min(7.1vw,3
 footer{bottom:3%}canvas{height:calc(100% - 86px)}#msg{bottom:calc(3% + 67px)}
 }
 </style>
-<main><select id="datePicker" aria-label="选择上色日期"></select><button id="zoom">局部放大</button><canvas aria-label="九朵梅花，先选颜色，再点花瓣上色"></canvas>
+<main><button id="datePicker" aria-label="打开日历，选择上色日期"><span aria-hidden="true">✿</span><span id="pickedDate"></span></button><button id="zoom">局部放大</button><canvas aria-label="九朵梅花，先选颜色，再点花瓣上色"></canvas>
 <nav><select id="years" aria-label="选择画作年份"></select><button id="diaryOpen">日记</button><button id="help" aria-label="玩法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/></svg><span>玩法</span></button>
 <button id="save" aria-label="导出画作与日记"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导出画作与日记</span></button></nav>
 <footer><section><div id="colors"></div><i></i>
 <button id="undo" title="撤销" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6m-6-6h11q7 0 7 8"/></svg></button>
 <button id="reset" title="重新开始" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .8 6"/></svg></button></section></footer>
 <div id="msg" role="status"></div></main>
-<dialog id="diaryDialog"><h2>冬日手记</h2><p class="diary-intro">一瓣一日，写下此刻的心情</p><input id="diaryDate" type="date" aria-label="选择日期"><textarea id="diaryText" rows="8" placeholder="写下今天的心情……" aria-label="日记内容"></textarea><p id="diaryStatus"></p><button id="diarySave">保存</button><button id="diaryClose">关闭</button></dialog><dialog id="messageDialog"><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
+<dialog id="calendarDialog" aria-labelledby="calendarTitle">
+<div class="calendar-heading"><div><small>一瓣一日 · 岁岁消寒</small><h2 id="calendarTitle">消寒日历</h2></div><button id="calendarClose" aria-label="关闭日历">×</button></div>
+<p class="calendar-caption">选择今天，或补画错过的日子</p>
+<div class="calendar-month"><button id="prevMonth" aria-label="上个月">‹</button><strong id="monthTitle"></strong><button id="nextMonth" aria-label="下个月">›</button></div>
+<div class="calendar-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+<div id="calendarGrid" class="calendar-grid"></div>
+<p class="calendar-legend"><span class="legend-dot"></span> 已画 <span class="legend-ring"></span> 今日 <span class="legend-muted">浅色日期暂不可选</span></p>
+</dialog><dialog id="diaryDialog"><h2>冬日手记</h2><p class="diary-intro">一瓣一日，写下此刻的心情</p><input id="diaryDate" type="date" aria-label="选择日期"><textarea id="diaryText" rows="8" placeholder="写下今天的心情……" aria-label="日记内容"></textarea><p id="diaryStatus"></p><button id="diarySave">保存</button><button id="diaryClose">关闭</button></dialog><dialog id="messageDialog"><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
 <script>
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d')
 function beijingDay(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
@@ -163,15 +194,39 @@ function render(c,w,h,m,exporting=false){
 
 }
 function draw(){let d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;render(ctx,cv.width,cv.height,r.width<760)}
+let calendarYear=year,calendarMonth=Number(today.slice(5,7))-1
+const calendar=$('#calendarDialog')
+function monthSerial(y,m){return y*12+m}
+function renderCalendar(){
+ let startMonth=monthSerial(Number(start.slice(0,4)),Number(start.slice(5,7))-1)
+ let currentMonth=monthSerial(Number(today.slice(0,4)),Number(today.slice(5,7))-1)
+ let displayed=monthSerial(calendarYear,calendarMonth)
+ $('#monthTitle').textContent=calendarYear+' 年 '+(calendarMonth+1)+' 月'
+ $('#prevMonth').disabled=displayed<=startMonth;$('#nextMonth').disabled=displayed>=currentMonth
+ let grid=$('#calendarGrid');grid.replaceChildren()
+ let weekday=new Date(Date.UTC(calendarYear,calendarMonth,1)).getUTCDay()
+ let total=new Date(Date.UTC(calendarYear,calendarMonth+1,0)).getUTCDate()
+ for(let i=0;i<weekday;i++)grid.append(document.createElement('span'))
+ for(let d=1;d<=total;d++){
+  let date=calendarYear+'-'+String(calendarMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')
+  let b=document.createElement('button'),filled=paintedDays[date]!==undefined
+  b.type='button';b.textContent=d;b.classList.toggle('today',date===today);b.classList.toggle('selected',date===paintDate&&!filled);b.classList.toggle('painted',filled)
+  b.disabled=date<start||date>today||filled
+  b.setAttribute('aria-label',date+(filled?'，已上色':date>today?'，未到日期':date<start?'，不在消寒期内':'，可上色'))
+  b.onclick=()=>{paintDate=date;updateDates();calendar.close()}
+  grid.append(b)
+ }
+}
+$('#datePicker').onclick=()=>{let p=paintDate.split('-');calendarYear=Number(p[0]);calendarMonth=Number(p[1])-1;renderCalendar();calendar.showModal()}
+$('#calendarClose').onclick=()=>calendar.close()
+$('#prevMonth').onclick=()=>{calendarMonth--;if(calendarMonth<0){calendarMonth=11;calendarYear--}renderCalendar()}
+$('#nextMonth').onclick=()=>{calendarMonth++;if(calendarMonth>11){calendarMonth=0;calendarYear++}renderCalendar()}
 function updateDates(){
  let picker=$('#datePicker');picker.hidden=viewSeason!==season||!open
- let opts=[],end=Math.min(dayIndex,80)
- if(end>=0){for(let i=end;i>=0;i--){let d=new Date(Date.parse(start+'T00:00:00Z')+i*86400000).toISOString().slice(0,10)
- if(d===today||paintedDays[d]===undefined){let o=document.createElement('option');o.value=d;o.textContent=d===today?'今天 · '+d:'补画 · '+d;opts.push(o)}}}
- picker.replaceChildren(...opts);if(!opts.some(o=>o.value===paintDate))paintDate=today;picker.value=paintDate
+ if(paintDate!==today&&paintedDays[paintDate]!==undefined)paintDate=today
+ $('#pickedDate').textContent=paintDate===today?'今日 · '+today.slice(5).replace('-',' / '):'补画 · '+paintDate.slice(5).replace('-',' / ')
  $('#undo').disabled=viewSeason!==season||paintedDays[today]===undefined
 }
-$('#datePicker').onchange=e=>{paintDate=e.target.value}
 function persist(){try{localStorage.setItem(key,JSON.stringify({petals:data,days:paintedDays}))}catch{modal('保存失败','浏览器无法保存记录，请检查存储设置。');return false}updateDates();draw();return true}
 cv.addEventListener('click',e=>{let rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left)*cv.width/rect.width,y=(e.clientY-rect.top)*cv.height/rect.height
  if(zoomPending){zoom=2.5;zoomX=(cv.width/2-x)*zoom;zoomY=(cv.height/2-y)*zoom;zoomPending=false;$('#zoom').textContent='退出放大';cv.classList.add('zoomed');draw();return}
@@ -185,7 +240,7 @@ cv.addEventListener('click',e=>{let rect=cv.getBoundingClientRect(),x=(e.clientX
  if(viewSeason!==season){modal('往年画作','这是一幅往年画作，可以点击已上色的花瓣查看日记。');return}
  if(!open){modal('静候冬至','消寒图在每年冬至起的 81 天开放。');return}
  if(!paintDate||paintDate>today||paintDate<start){modal('请选择日期','请选择今天或一个尚未上色的日期。');return}
- if(paintedDays[paintDate]!==undefined){modal('这一天已上色','可以在日期选单中选择漏掉的日子补画。');return}
+ if(paintedDays[paintDate]!==undefined){modal('这一天已上色','可以打开日历，选择漏掉的日子补画。');return}
  let paintedDate=paintDate;data[a.id]=chosen;paintedDays[paintedDate]=a.id
  if(persist()){sessionEditDate=paintedDate;openDiary(paintedDate)}
  else{data[a.id]=null;delete paintedDays[paintedDate];draw()}
