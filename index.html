@@ -39,22 +39,27 @@ dialog[open]{animation:arrive .25s ease both}
 textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;border:1px solid #cbb8aa;border-radius:8px;background:#fffdfa;font:inherit;resize:vertical} input{padding:7px;border:1px solid #cbb8aa;border-radius:6px;font:inherit} dialog::backdrop{background:#39281f55}
 
 
-#notebookDialog{width:min(91vw,440px);padding:30px 32px 22px;background:#fffaf2}
-#notebookDialog h2{font-size:26px;letter-spacing:.16em}
-.notebook-kicker{color:#b18d7e;letter-spacing:.16em;font-size:12px}
-.notebook-caption{font-size:14px;color:#a08b7f;margin:8px 0 18px}
-#notebookClose{font:28px/1 sans-serif;border:0;color:#9b8175;margin:0;padding:2px 4px}
-.notebook-list{max-height:min(53vh,420px);overflow-y:auto;border-top:1px solid #eadbd1}
-.notebook-entry{width:100%;display:flex;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid #f0e4db;padding:14px 3px;margin:0;gap:12px}
-.notebook-entry:hover{transform:none;background:#f8eee7}
-.notebook-entry-text{min-width:0;display:block}
-.notebook-entry-date{display:block;font:15px Georgia,serif;letter-spacing:.03em;color:#75594d}
-.notebook-entry-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:290px;font-size:14px;color:#ab9184;margin-top:4px}
-.notebook-arrow{font:22px serif;color:#c4a89b}
-.notebook-empty{color:#a48a7c;text-align:center;padding:38px 10px;font-size:15px;line-height:2}
-.notebook-foot{font-size:12px;color:#b09a8e;margin:16px 0 0}
-#diaryBack{font-size:14px;color:#96786b}
 
+#notebookDialog{width:min(93vw,510px);max-width:510px;border:0;padding:0;background:transparent;box-shadow:0 24px 80px #3e221f55;overflow:visible}
+.book-cover{background:#9b594e;border-radius:7px 18px 18px 7px;padding:24px 24px 18px 32px;box-shadow:inset 6px 0 #754238,inset 10px 0 10px #633c2c30}
+.book-header{display:flex;justify-content:space-between;align-items:start;color:#fff4e8;padding:0 4px 14px}
+.book-header small{font-size:11px;letter-spacing:.12em;color:#ead0bf}
+.book-header h2{font-size:25px;letter-spacing:.18em;color:#fff5e8}
+#notebookClose{font:28px/1 sans-serif;border:0;color:#f2ded0;margin:0;padding:0 3px}
+.book-paper{background:repeating-linear-gradient(to bottom,#fff9ef 0,#fff9ef 31px,#ecdcd1 32px);border-radius:2px 10px 10px 2px;box-shadow:inset 8px 0 12px #b99d872e,3px 4px 0 #ead6c5,6px 7px 0 #e4ccbb;min-height:310px;padding:23px 25px 16px 29px}
+.book-meta{display:flex;align-items:center;justify-content:space-between;font:15px Georgia,serif;color:#9b7163;letter-spacing:.08em}
+.book-flower{font-size:24px;color:#bc786b}
+.book-text{height:min(35vh,260px);min-height:160px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#5a433b;line-height:32px;margin-top:10px;font-size:16px}
+.book-text.empty{color:#b39888}
+.book-actions{display:flex;align-items:center;justify-content:space-between;color:#b2998a;font-size:13px;margin-top:10px}
+.book-actions button{font-size:13px;color:#a15348;border:0;padding:2px;margin:0}
+.book-controls{display:flex;justify-content:space-between;align-items:center;gap:4px;color:#f4dfd3;padding-top:18px;font-size:13px}
+.book-controls button{color:#fff3e8;border:0;font-size:13px;padding:4px;margin:0}
+.book-controls button:disabled{opacity:.35}
+.book-controls label{display:flex;gap:4px;align-items:center}
+#bookJump{font:13px Georgia,serif;border:1px solid #d4a99b;border-radius:12px;padding:4px;background:#fff7ec;color:#765248;max-width:126px}
+.notebook-foot{font-size:11px;color:#e6c8bb;letter-spacing:.08em;margin:12px 0 0;text-align:center}
+@media(max-width:400px){.book-cover{padding:20px 15px 15px 23px}.book-paper{padding:18px 18px 14px 22px}.book-controls{font-size:12px}}
 #calendarDialog{width:min(91vw,390px);padding:29px 30px 24px;background:#fffaf2}
 .calendar-heading{display:flex;justify-content:space-between;align-items:flex-start}
 .calendar-heading small{color:#b18d7e;letter-spacing:.16em;font-size:12px}
@@ -99,18 +104,23 @@ footer{bottom:3%}canvas{height:calc(100% - 86px)}#msg{bottom:calc(3% + 67px)}
 <button id="reset" title="重新开始" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .8 6"/></svg></button></section></footer>
 <div id="msg" role="status"></div></main>
 <dialog id="notebookDialog" aria-labelledby="notebookTitle">
-<div class="calendar-heading"><div><small class="notebook-kicker">一瓣一日 · 留住冬天</small><h2 id="notebookTitle">冬日手记</h2></div><button id="notebookClose" aria-label="关闭日记本">×</button></div>
-<p class="notebook-caption">翻阅每一片花瓣里的时光</p>
-<div id="notebookList" class="notebook-list"></div>
-<p class="notebook-foot">日记保存在当前浏览器中</p>
-</dialog><dialog id="calendarDialog" aria-labelledby="calendarTitle">
+<div class="book-cover">
+<div class="book-header"><div><small>一 瓣 一 日 · 岁 岁 消 寒</small><h2 id="notebookTitle">冬日手记</h2></div><button id="notebookClose" aria-label="合上日记本">×</button></div>
+<div class="book-paper">
+<div class="book-meta"><span id="bookDate"></span><span class="book-flower" aria-hidden="true">✿</span></div>
+<div id="bookText" class="book-text"></div>
+<div class="book-actions"><button id="bookOpen">查看这篇</button><span id="bookPage"></span></div>
+</div>
+<div class="book-controls"><button id="bookPrev" aria-label="上一篇">‹ 上一篇</button><label>跳至 <select id="bookJump" aria-label="跳至日期"></select></label><button id="bookNext" aria-label="下一篇">下一篇 ›</button></div>
+<p class="notebook-foot">写在这一瓣，也留在这个浏览器</p>
+</div></dialog><dialog id="calendarDialog" aria-labelledby="calendarTitle">
 <div class="calendar-heading"><div><small>一瓣一日 · 岁岁消寒</small><h2 id="calendarTitle">消寒日历</h2></div><button id="calendarClose" aria-label="关闭日历">×</button></div>
 <p class="calendar-caption">选择今天，或补画错过的日子</p>
 <div class="calendar-month"><button id="prevMonth" aria-label="上个月">‹</button><strong id="monthTitle"></strong><button id="nextMonth" aria-label="下个月">›</button></div>
 <div class="calendar-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
 <div id="calendarGrid" class="calendar-grid"></div>
 <p class="calendar-legend"><span class="legend-dot"></span> 已画 <span class="legend-red">未画</span> <span class="legend-ring"></span> 今日 <span class="legend-muted">浅色日期暂不可选</span></p>
-</dialog><dialog id="diaryDialog"><h2>冬日手记</h2><p class="diary-intro">一瓣一日，写下此刻的心情</p><input id="diaryDate" type="date" aria-label="选择日期"><textarea id="diaryText" rows="8" placeholder="写下今天的心情……" aria-label="日记内容"></textarea><p id="diaryStatus"></p><button id="diarySave">保存</button><button id="diaryClose">关闭</button><button id="diaryBack">返回日记本</button></dialog><dialog id="messageDialog"><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
+</dialog><dialog id="diaryDialog"><h2>冬日手记</h2><p class="diary-intro">一瓣一日，写下此刻的心情</p><input id="diaryDate" type="date" aria-label="日记日期" readonly><textarea id="diaryText" rows="8" placeholder="写下今天的心情……" aria-label="日记内容"></textarea><p id="diaryStatus"></p><button id="diarySave">保存</button><button id="diaryClose">关闭</button><button id="diaryBack">返回日记本</button></dialog><dialog id="messageDialog"><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
 <script>
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d')
 function beijingDay(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
@@ -307,28 +317,36 @@ function getNotebookDays(){
  if(/^winter-in-bloom\.season\.\d{4}$/.test(k)){let stored=JSON.parse(localStorage.getItem(k));for(let date of Object.keys(stored?.days||{}))days.add(date)}}}catch{}
  return [...days].sort().reverse()
 }
-function showNotebook(){
- let list=$('#notebookList');list.replaceChildren();let dates=getNotebookDays()
- if(!dates.length){let empty=document.createElement('div');empty.className='notebook-empty';empty.textContent='还没有写下的冬日。\n画下一瓣后，就能在这里记录。';empty.style.whiteSpace='pre-line';list.append(empty)}
- for(let date of dates){
-  let button=document.createElement('button');button.className='notebook-entry'
-  let wrap=document.createElement('span');wrap.className='notebook-entry-text'
-  let day=document.createElement('span');day.className='notebook-entry-date';day.textContent=date.replaceAll('-',' / ')
-  let preview=document.createElement('span');preview.className='notebook-entry-preview';preview.textContent=entries[date]?.trim().replace(/\s+/g,' ')||'这一瓣还没有写下日记'
-  let arrow=document.createElement('span');arrow.className='notebook-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›'
-  wrap.append(day,preview);button.append(wrap,arrow)
-  button.onclick=()=>{
-   let y=Number(date.slice(0,4)),recordSeason=date>=solstice(y)?y:y-1
-   if(viewSeason!==recordSeason){viewSeason=recordSeason;key='winter-in-bloom.season.'+viewSeason;loadSeason();populateYears();years.value=String(viewSeason);updateDates();draw()}
-   notebook.close();openDiary(date)
-  }
-  list.append(button)
- }
- if(!notebook.open)notebook.showModal()
+let bookDates=[],bookIndex=0
+function jumpToEntry(date){
+ let y=Number(date.slice(0,4)),recordSeason=date>=solstice(y)?y:y-1
+ if(viewSeason!==recordSeason){viewSeason=recordSeason;key='winter-in-bloom.season.'+viewSeason;loadSeason();populateYears();years.value=String(viewSeason);updateDates();draw()}
+ notebook.close();openDiary(date)
 }
+function renderBook(){
+ let date=bookDates[bookIndex],body=$('#bookText'),jump=$('#bookJump')
+ $('#bookDate').textContent=date?date.replaceAll('-',' / '):'等待第一片花瓣'
+ body.textContent=date?(entries[date]?.trim()||'这一瓣还没有写下日记。'):'画下一瓣后，便可以在这里写下属于那一天的故事。'
+ body.classList.toggle('empty',!date||!entries[date]?.trim())
+ $('#bookPage').textContent=date?(bookIndex+1)+' / '+bookDates.length:''
+ $('#bookOpen').hidden=!date
+ $('#bookOpen').textContent=date===today?'查看或编辑':'查看这篇'
+ $('#bookPrev').disabled=!date||bookIndex===0
+ $('#bookNext').disabled=!date||bookIndex===bookDates.length-1
+ jump.replaceChildren(...bookDates.map(d=>{let o=document.createElement('option');o.value=d;o.textContent=d;return o}))
+ jump.disabled=!date;if(date)jump.value=date
+}
+function showNotebook(){
+ bookDates=getNotebookDays();bookIndex=0;renderBook();if(!notebook.open)notebook.showModal()
+}
+$('#bookPrev').onclick=()=>{if(bookIndex>0){bookIndex--;renderBook()}}
+$('#bookNext').onclick=()=>{if(bookIndex<bookDates.length-1){bookIndex++;renderBook()}}
+$('#bookJump').onchange=e=>{let i=bookDates.indexOf(e.target.value);if(i>=0){bookIndex=i;renderBook()}}
+$('#bookOpen').onclick=()=>{if(bookDates[bookIndex])jumpToEntry(bookDates[bookIndex])}
 $('#diaryOpen').onclick=showNotebook
 $('#notebookClose').onclick=()=>notebook.close()
 $('#diaryBack').onclick=()=>{diary.close();showNotebook()}
+diary.addEventListener('close',()=>{sessionEditDate=null})
 dateInput.onchange=showEntry
 function saveEntry(){
  if(!(viewSeason===season&&open&&(dateInput.value===today||dateInput.value===sessionEditDate)&&paintedDays[dateInput.value]!==undefined))return
