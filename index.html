@@ -129,6 +129,34 @@ section{padding:12px 11px;gap:0}#colors{gap:2vw}#colors button{width:min(7.1vw,3
 #colors .chosen{outline-offset:2px}i{margin:0 1.6vw}section>button{padding:5px}
 footer{bottom:3%}canvas{height:calc(100% - 86px)}#msg{bottom:calc(3% + 67px)}
 }
+
+@media(max-width:760px){
+ main{min-height:0;height:100svh}
+ nav{top:0;left:0;right:0;height:50px;padding:0 12px;gap:4px;justify-content:flex-end;background:#faf1e8e8}
+ nav button{padding:7px;font-size:14px}
+ #years{max-width:110px;padding:6px 8px}
+ canvas{margin-top:50px;height:calc(100% - 190px)}
+ #datePicker,#zoom{top:auto;bottom:79px;font-size:13px;padding:7px 12px}
+ #datePicker{left:auto;right:14px}
+ #zoom{left:14px}
+ footer{bottom:12px}
+ section{max-width:calc(100vw - 20px);padding:10px 10px}
+ #colors{gap:clamp(4px,1.7vw,8px)}
+ #colors button{width:clamp(22px,7vw,34px);height:clamp(22px,7vw,34px)}
+ #colors .chosen{outline-offset:2px}
+ section>button{padding:4px}
+ i{margin:0 5px}
+ #msg{bottom:145px}
+}
+@media(max-width:350px){
+ nav{padding:0 6px}
+ nav button{padding:6px;font-size:13px}
+ #years{max-width:98px;font-size:13px}
+ #datePicker,#zoom{bottom:72px}
+ canvas{height:calc(100% - 180px)}
+ footer{bottom:10px}
+}
+
 </style>
 <main><button id="datePicker" aria-label="打开日历，选择上色日期"><svg class="nine-flower" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(0 50 50)"/><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(40 50 50)"/><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(80 50 50)"/><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(120 50 50)"/><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(160 50 50)"/><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(200 50 50)"/><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(240 50 50)"/><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(280 50 50)"/><ellipse cx="50" cy="24" rx="7" ry="19" transform="rotate(320 50 50)"/><circle cx="50" cy="50" r="6"/></svg><span id="pickedDate"></span></button><button id="zoom">局部放大</button><canvas aria-label="九朵梅花，先选颜色，再点花瓣上色"></canvas>
 <nav><select id="years" aria-label="选择画作年份"></select><button id="diaryOpen">日记本</button><button id="help" aria-label="玩法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/></svg><span>玩法</span></button>
