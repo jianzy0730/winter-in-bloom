@@ -55,26 +55,68 @@ for(let i=0;i<noise.data.length;i+=4){let v=rand()<.52?55:255;noise.data.set([v,
 t.putImageData(noise,0,0)
 for(let i=0;i<500;i++){t.fillStyle='#98633613';t.fillRect(rand()*320,rand()*320,rand()*6,.6)}
 $('main').style.backgroundImage='url('+tile.toDataURL()+'),radial-gradient(ellipse at 38% 46%,#fff9ee,#f8e7de 83%,#f2dcd5)'
-
-const painting=new Image();painting.src='painting.jpg';painting.onload=()=>draw()
 function render(c,w,h,m,exporting=false){
- c.resetTransform();c.clearRect(0,0,w,h);if(!exporting)targets=[]
- c.fillStyle='#f8ede6';c.fillRect(0,0,w,h)
- let scale=Math.min(w/3060,h/4080), ox=(w-3060*scale)/2,oy=(h-4080*scale)/2
- c.translate(ox,oy);c.scale(scale,scale);c.translate(3060,0);c.rotate(Math.PI/2)
- if(painting.complete&&painting.naturalWidth)c.drawImage(painting,0,0,4080,3060)
- const flowers=[[1955,520,200],[1280,1070,205],[2520,1020,200],[3120,1060,200],[580,1560,205],[1230,1900,195],[2200,1690,200],[2530,2190,195],[3180,1940,210]]
+ seed=736;m=false;let W=1440,H=780,s=Math.min(w/H,h/W),ox=(w-H*s)/2,oy=(h-W*s)/2
+ c.resetTransform();c.clearRect(0,0,w,h)
+ if(exporting){let g=c.createRadialGradient(w*.4,h*.45,0,w*.4,h*.45,w*.72);g.addColorStop(0,'#fff9ee');g.addColorStop(1,'#f4dfd7');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,w,h)}
+ else targets=[]
+ c.translate(ox,oy);c.scale(s,s);c.translate(H,0);c.rotate(Math.PI/2)
+ const ink='#342826'
+ function line(path,width,color){c.strokeStyle=color;c.lineWidth=width;c.lineJoin=c.lineCap='round';c.stroke(path)}
+ function limb(points){
+ let arr=[]
+ for(let i=1;i<points.length;i++){
+ let [x,y,r]=points[i-1],[X,Y,R]=points[i],N=Math.ceil(Math.hypot(X-x,Y-y)/3)
+ for(let j=0;j<N;j++){let p=j/N;arr.push([x+(X-x)*p,y+(Y-y)*p,r+(R-r)*p])}}
+ for(let k=0;k<19;k++){
+ let a=new Path2D(),offset=k?rand()*1.94-.97:0
+ arr.forEach(([x,y,r],i)=>{let [u,v]=arr[i+1]||points.at(-1),d=Math.atan2(v-y,u-x),f=r*(offset+.09*Math.sin(i*.55)+.12*(rand()-.5)),X=x-Math.sin(d)*f,Y=y+Math.cos(d)*f
+ if(!k){c.fillStyle=ink;c.beginPath();c.arc(X,Y,r*(.93+rand()*.14),0,tau);c.fill()}
+ else if(rand()<.08)a.moveTo(X,Y);else a.lineTo(X,Y)})
+ if(k)line(a,.4+rand()*1.8,k%3?'#110f1260':'#ebc5a621')
+ }}
+ if(!m){
+ limb([[1880,95,76],[1470,231,66],[1350,321,51],[1244,343,48],[1240,477,40],[1160,459,35],[1050,533,27],[880,568,20],[697,555,15],[584,529,13],[475,539,11],[400,513,9],[309,535,7],[201,492,5],[148,530,3],[112,574,1]])
+ limb([[1260,332,33],[1110,365,25],[1008,356,19],[896,322,15],[807,229,12],[679,138,7],[614,76,4],[555,62,1]])
+ limb([[616,79,4],[592,40,1]])
+ limb([[632,541,12],[551,466,9],[482,349,6],[429,251,5],[386,226,1]])
+ limb([[432,254,4],[439,217,1]])
+ limb([[479,537,8],[420,625,4],[387,669,1]])
+ limb([[1058,528,16],[956,604,9],[912,690,5],[841,736,1]])
+ limb([[918,680,5],[913,749,1]])
+ limb([[1127,483,13],[1170,607,8],[1203,705,4],[1175,749,1]])
+ limb([[1198,699,4],[1232,727,1]])
+ limb([[201,493,5],[156,457,3],[103,455,1]])
+ }else{
+ limb([[680,801,32],[421,560,24],[369,504,20],[362,429,15],[310,380,12],[261,308,9],[241,219,6],[195,167,1]])
+ limb([[363,466,13],[266,488,11],[155,447,7],[93,357,4],[30,329,1]])
+ limb([[310,386,8],[365,274,5],[339,174,3],[373,124,1]])
+ limb([[268,485,8],[197,555,6],[118,577,4],[51,542,1]])
+ limb([[369,511,11],[311,585,6],[230,634,1]])
+ limb([[153,451,5],[81,455,4],[38,491,1]])
+ }
+
+ const flowers=m?[[196,166,35],[240,229,33],[339,177,33],[304,372,35],[96,355,34],[160,448,34],[83,455,33],[193,553,34],[310,574,34]]:[[157,484,48],[391,237,49],[399,613,48],[674,140,48],[886,326,49],[1062,364,48],[731,548,49],[916,670,47],[1191,620,49]]
  flowers.forEach(([x,y,r],f)=>{
  for(let p=0;p<9;p++){
-  let a=p*tau/9, path=new Path2D()
+  let a=p*tau/9-.4, path=new Path2D()
   c.save();c.translate(x,y);c.rotate(a)
-  path.moveTo(0,-r*.18);path.bezierCurveTo(r*.20,-r*.35,r*.42,-r*.8,r*.25,-r);path.bezierCurveTo(r*.07,-r*1.12,-r*.16,-r*1.08,-r*.27,-r*.95);path.bezierCurveTo(-r*.40,-r*.78,-r*.20,-r*.35,0,-r*.18);path.closePath()
-  let col=data[f*9+p]
-  if(col!==null){c.globalAlpha=.68;c.fillStyle=inks[col];c.fill(path);c.globalAlpha=1}
+  path.moveTo(0,-4);path.bezierCurveTo(r*.15,-r*.55,r*.52,-r*.98,r*.25,-r*1.13);path.bezierCurveTo(r*.08,-r*1.29,-r*.05,-r*1.20,-r*.14,-r*1.14);path.bezierCurveTo(-r*.52,-r*1.04,-r*.30,-r*.42,0,-4);path.closePath()
+  let col=data[f*9+p];c.fillStyle=col===null?['#dcb3c5','#d9c9ad','#b5c8cc','#c1c99c','#d7ada9','#a9bbd1','#d8bd83','#bdafc9','#e0c5c5'][(f*3+p)%9]:inks[col];c.fill(path);c.globalAlpha=.8;line(path,1.5,'#443735');c.globalAlpha=1
+  let vein=new Path2D();vein.moveTo(0,-r*.18);vein.quadraticCurveTo(-r*.03,-r*.48,-r*.09,-r*.73);line(vein,1.1,'#54413d99')
   if(!exporting)targets.push({path,transform:c.getTransform(),id:f*9+p})
   c.restore()
  }
+ c.fillStyle='#44312c';c.beginPath();c.arc(x,y,r*.18,0,tau);c.fill()
+ for(let k=0;k<9;k++){let a=k*tau/9;c.fillStyle=k%2?'#ead8a8':'#f5eee0';c.beginPath();c.arc(x+Math.cos(a)*r*.11,y+Math.sin(a)*r*.11,2.3,0,tau);c.fill()}
  })
+
+ c.rotate(-Math.PI/2);c.translate(-H,0)
+ c.fillStyle='#4c302a';c.textAlign='center';c.font='43px brush, KaiTi, serif'
+ for(let j=0;j<5;j++)c.fillText('九九消寒图'[j],85,110+j*53)
+ c.fillStyle='#b34e41';c.fillRect(73,390,24,24);c.fillStyle='#fff1df';c.font='12px serif';c.fillText('冬',85,407)
+ c.fillStyle='#8f7266';c.font='17px KaiTi, serif';c.textAlign='left';c.fillText('已绘 '+data.filter(v=>v!==null).length+' / 81',32,1415)
+
 }
 function draw(){let d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;render(ctx,cv.width,cv.height,r.width<760)}
 function persist(){try{localStorage.setItem(key,JSON.stringify(data))}catch{}draw();$('#undo').disabled=!history.length}
@@ -86,6 +128,6 @@ $('#help').onclick=()=>modal('九九消寒图','冬至起，每天为一片花�
 $('#reset').onclick=()=>modal('重新开始？','当前的上色记录将被清空。',()=>{history.push([...data]);data.fill(null);persist()})
 $('#ok').onclick=()=>{if(act)act();dlg.close()};$('#cancel').onclick=()=>dlg.close()
 $('#undo').onclick=()=>{if(history.length){data=history.pop();persist()}}
-$('#save').onclick=()=>{let out=document.createElement('canvas'),mobile=innerWidth<760;out.width=1800;out.height=2400;render(out.getContext('2d'),out.width,out.height,mobile,true);let a=document.createElement('a');a.download='九九消寒图.png';a.href=out.toDataURL();a.click()}
+$('#save').onclick=()=>{let out=document.createElement('canvas'),mobile=innerWidth<760;out.width=1560;out.height=2880;render(out.getContext('2d'),out.width,out.height,mobile,true);let a=document.createElement('a');a.download='九九消寒图.png';a.href=out.toDataURL();a.click()}
 window.addEventListener('resize',draw);document.fonts.ready.then(draw);draw()
 </script></html>
