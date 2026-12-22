@@ -19,7 +19,7 @@ section{display:flex;align-items:center;gap:10px;border-radius:60px;padding:14px
 #colors .chosen{outline:1.6px solid var(--c);outline-offset:4px;transform:rotate(-9deg)}
 i{height:26px;border-left:1px solid #a37d5350;margin:0 6px}
 dialog{max-width:min(90vw,410px);background:#fff9ef;color:inherit;border:1px solid #ceb89e;padding:28px 32px;border-radius:15px;line-height:1.8}
-dialog::backdrop{background:#39281f55}
+textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;border:1px solid #cbb8aa;border-radius:8px;background:#fffdfa;font:inherit;resize:vertical} input{padding:7px;border:1px solid #cbb8aa;border-radius:6px;font:inherit} dialog::backdrop{background:#39281f55}
 h2{margin:0;font-weight:normal}
 dialog button{border-bottom:1px solid #ad493a;color:#ad493a;margin-right:15px}
 #msg{position:absolute;bottom:calc(4% + 87px);text-align:center;width:100%;pointer-events:none}
@@ -31,18 +31,38 @@ footer{bottom:3%}canvas{height:calc(100% - 86px)}#msg{bottom:calc(3% + 67px)}
 }
 </style>
 <main><canvas aria-label="九朵梅花，先选颜色，再点花瓣上色"></canvas>
-<nav><button id="help" aria-label="玩法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/></svg><span>玩法</span></button>
+<nav><button id="diaryOpen">日记</button><button id="help" aria-label="玩法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/></svg><span>玩法</span></button>
 <button id="save" aria-label="保存画作"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>保存画作</span></button></nav>
 <footer><section><div id="colors"></div><i></i>
 <button id="undo" title="撤销" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6m-6-6h11q7 0 7 8"/></svg></button>
 <button id="reset" title="重新开始" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .8 6"/></svg></button></section></footer>
 <div id="msg" role="status"></div></main>
-<dialog><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
+<dialog id="diaryDialog"><h2>冬日手记</h2><p>日记保存在这个浏览器中。</p><input id="diaryDate" type="date" aria-label="选择日期"><textarea id="diaryText" rows="8" placeholder="写下今天的心情……" aria-label="日记内容"></textarea><p id="diaryStatus"></p><button id="diarySave">保存</button><button id="diaryClose">关闭</button></dialog><dialog id="messageDialog"><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
 <script>
-const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d'),key='winter-in-bloom.v1'
+const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d')
+function beijingDay(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
+// Approximate apparent solar longitude, sufficient to determine the winter solstice date.
+function solarLongitude(ms){
+ let T=(ms/86400000+2440587.5-2451545)/36525
+ let L=(280.46646+T*(36000.76983+T*.0003032))%360
+ let M=(357.52911+T*(35999.05029-.0001537*T))*Math.PI/180
+ let C=(1.914602-T*(.004817+.000014*T))*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M)
+ let omega=(125.04-1934.136*T)*Math.PI/180
+ return (L+C-.00569-.00478*Math.sin(omega)+360)%360
+}
+function solstice(y){
+ let low=Date.UTC(y,11,19),high=Date.UTC(y,11,24)
+ for(let i=0;i<40;i++){let mid=(low+high)/2;if(solarLongitude(mid)<270)low=mid;else high=mid}
+ return beijingDay(new Date((low+high)/2))
+}
+const today=beijingDay(),year=Number(today.slice(0,4)),season=today>=solstice(year)?year:year-1,start=solstice(season)
+const dayIndex=Math.round((Date.parse(today+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000)
+const open=dayIndex>=0&&dayIndex<81,key='winter-in-bloom.season.'+season, diaryKey='winter-in-bloom.diary.v1'
+let paintedDays={}
+
 const inks=['#cc4942','#ef8493','#ec914c','#e9bd45','#94b95e','#4b9d89','#65a9ce','#526ab2','#a577ba']
 let data=Array(81).fill(null),history=[],chosen=0,targets=[],hover=-1,seed=1
-try{let a=JSON.parse(localStorage.getItem(key));if(a?.length===81)data=a}catch{}
+try{let a=JSON.parse(localStorage.getItem(key));if(a?.petals?.length===81){data=a.petals;paintedDays=a.days||{}}}catch{}
 const rand=()=>((seed=seed*16807%2147483647)/2147483647),tau=Math.PI*2
 inks.forEach((col,n)=>{
  let b=document.createElement('button');b.style.setProperty('--c',col);b.title=['朱砂','桃红','柿橙','藤黄','草绿','石绿','天青','群青','丁香'][n];b.setAttribute('aria-label',b.title)
@@ -119,15 +139,28 @@ function render(c,w,h,m,exporting=false){
 
 }
 function draw(){let d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;render(ctx,cv.width,cv.height,r.width<760)}
-function persist(){try{localStorage.setItem(key,JSON.stringify(data))}catch{}draw();$('#undo').disabled=!history.length}
+function persist(){try{localStorage.setItem(key,JSON.stringify({petals:data,days:paintedDays}))}catch{}draw();$('#undo').disabled=!history.length}
 cv.addEventListener('click',e=>{let rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left)*cv.width/rect.width,y=(e.clientY-rect.top)*cv.height/rect.height
- for(let i=targets.length-1;i>=0;i--){let a=targets[i];ctx.setTransform(a.transform);if(ctx.isPointInPath(a.path,x,y)){history.push([...data]);data[a.id]=chosen;persist();return}}})
-let dlg=$('dialog'),act=null
-function modal(title,body,fn){$('dialog h2').textContent=title;$('dialog p').textContent=body;act=fn;$('#ok').textContent=fn?'确认':'知道了';$('#cancel').hidden=!fn;dlg.showModal()}
-$('#help').onclick=()=>modal('九九消寒图','冬至起，每天为一片花瓣添上颜色。九朵花、八十一瓣，待花开满，春天也近了。选择下方颜色，再点花瓣即可。进度会保存在当前浏览器。')
-$('#reset').onclick=()=>modal('重新开始？','当前的上色记录将被清空。',()=>{history.push([...data]);data.fill(null);persist()})
+ for(let i=targets.length-1;i>=0;i--){let a=targets[i];ctx.setTransform(a.transform);if(ctx.isPointInPath(a.path,x,y)){
+ if(!open){modal('静候冬至','消寒图在每年冬至起的 81 天开放。');return}
+ if(paintedDays[today]!==undefined){modal('今日已落一笔','明天再来为另一片花瓣上色吧。');return}
+ if(data[a.id]!==null){modal('这片花瓣已有颜色','请选择一片还没有上色的花瓣。');return}
+ data[a.id]=chosen;paintedDays[today]=a.id;persist();return}}})
+let dlg=$('#messageDialog'),act=null
+function modal(title,body,fn){$('#messageDialog h2').textContent=title;$('#messageDialog p').textContent=body;act=fn;$('#ok').textContent=fn?'确认':'知道了';$('#cancel').hidden=!fn;dlg.showModal()}
+$('#help').onclick=()=>modal('九九消寒图','冬至起，每天为一片花瓣添上颜色。九朵花、八十一瓣，待花开满，春天也近了。选择下方颜色，再点花瓣即可。每年冬至起的 81 天开放，每天只能画一瓣。日记与进度保存在当前浏览器，清除浏览器数据会丢失。日期按北京时间计算。')
+$('#reset').hidden=true;$('#undo').hidden=true
 $('#ok').onclick=()=>{if(act)act();dlg.close()};$('#cancel').onclick=()=>dlg.close()
-$('#undo').onclick=()=>{if(history.length){data=history.pop();persist()}}
+let entries={}
+try{entries=JSON.parse(localStorage.getItem(diaryKey))||{}}catch{}
+const diary=$('#diaryDialog'),dateInput=$('#diaryDate'),diaryText=$('#diaryText')
+function showEntry(){diaryText.value=entries[dateInput.value]||'';diaryText.readOnly=!open;$('#diarySave').disabled=!open;$('#diaryStatus').textContent=open?'':'日记在消寒期间开放编辑，已有内容仍可查看。'}
+$('#diaryOpen').onclick=()=>{dateInput.value=today;dateInput.max=today;showEntry();diary.showModal()}
+dateInput.onchange=showEntry
+$('#diarySave').onclick=()=>{if(!dateInput.value||dateInput.value>today){$('#diaryStatus').textContent='请选择今天或之前的日期。';return}
+ entries[dateInput.value]=diaryText.value
+ try{localStorage.setItem(diaryKey,JSON.stringify(entries));$('#diaryStatus').textContent='已保存在此浏览器。'}catch{$('#diaryStatus').textContent='保存失败，请检查浏览器存储空间。'}}
+$('#diaryClose').onclick=()=>diary.close()
 $('#save').onclick=()=>{let out=document.createElement('canvas'),mobile=innerWidth<760;out.width=1560;out.height=2880;render(out.getContext('2d'),out.width,out.height,mobile,true);let a=document.createElement('a');a.download='九九消寒图.png';a.href=out.toDataURL();a.click()}
-window.addEventListener('resize',draw);document.fonts.ready.then(draw);draw()
+setInterval(()=>{if(beijingDay()!==today)location.reload()},60000);window.addEventListener('resize',draw);document.fonts.ready.then(draw);draw()
 </script></html>
