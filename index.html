@@ -102,7 +102,7 @@ function render(c,w,h,m,exporting=false){
   let a=p*tau/9-.4, path=new Path2D()
   c.save();c.translate(x,y);c.rotate(a)
   path.moveTo(0,-4);path.bezierCurveTo(r*.15,-r*.55,r*.52,-r*.98,r*.25,-r*1.13);path.bezierCurveTo(r*.08,-r*1.29,-r*.05,-r*1.20,-r*.14,-r*1.14);path.bezierCurveTo(-r*.52,-r*1.04,-r*.30,-r*.42,0,-4);path.closePath()
-  let col=data[f*9+p];c.fillStyle=col===null?['#dcb3c5','#d9c9ad','#b5c8cc','#c1c99c','#d7ada9','#a9bbd1','#d8bd83','#bdafc9','#e0c5c5'][(f*3+p)%9]:inks[col];c.fill(path);c.globalAlpha=.8;line(path,1.5,'#443735');c.globalAlpha=1
+  let col=data[f*9+p];c.fillStyle=col===null?'#fffaf0':inks[col];c.fill(path);c.globalAlpha=.8;line(path,1.5,'#443735');c.globalAlpha=1
   let vein=new Path2D();vein.moveTo(0,-r*.18);vein.quadraticCurveTo(-r*.03,-r*.48,-r*.09,-r*.73);line(vein,1.1,'#54413d99')
   if(!exporting)targets.push({path,transform:c.getTransform(),id:f*9+p})
   c.restore()
