@@ -14,9 +14,10 @@ button:disabled{opacity:.35;cursor:default;transform:none}
 svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
 nav{position:absolute;top:4%;right:4%;display:flex;gap:12px;align-items:center;z-index:2}
 #years{font:inherit;color:#70574b;background:#fffaf1e8;border:1px solid #d8c4b6;border-radius:22px;padding:7px}
+#datePicker{position:absolute;top:12%;left:4%;z-index:2;font:inherit;color:#70574b;background:#fffaf1e8;border:1px solid #d8c4b6;border-radius:22px;padding:7px;max-width:190px}
 #zoom{position:absolute;top:4%;left:4%;border:1px solid #d8c4b6;background:#fffaf1e8;border-radius:22px;padding:7px 14px;z-index:2}
 canvas.zoomed{touch-action:none;cursor:grab}
-@media(max-width:760px){#zoom{top:auto;bottom:100px;left:12px;font-size:14px} #years{font-size:14px;max-width:115px}nav{gap:2px}}
+@media(max-width:760px){#datePicker{top:65px;left:12px;font-size:14px;max-width:155px}#zoom{top:auto;bottom:100px;left:12px;font-size:14px} #years{font-size:14px;max-width:115px}nav{gap:2px}}
 footer{position:absolute;bottom:4%;width:100%;display:flex;justify-content:center}
 section{display:flex;align-items:center;gap:10px;border-radius:60px;padding:14px 22px;background:#fffaf1dc;border:1px solid #a37d532e;box-shadow:0 7px 28px #75482713, inset 0 0 0 4px #fffaf1}
 #colors{display:flex;gap:10px}
@@ -46,7 +47,7 @@ section{padding:12px 11px;gap:0}#colors{gap:2vw}#colors button{width:min(7.1vw,3
 footer{bottom:3%}canvas{height:calc(100% - 86px)}#msg{bottom:calc(3% + 67px)}
 }
 </style>
-<main><button id="zoom">局部放大</button><canvas aria-label="九朵梅花，先选颜色，再点花瓣上色"></canvas>
+<main><select id="datePicker" aria-label="选择上色日期"></select><button id="zoom">局部放大</button><canvas aria-label="九朵梅花，先选颜色，再点花瓣上色"></canvas>
 <nav><select id="years" aria-label="选择画作年份"></select><button id="diaryOpen">日记</button><button id="help" aria-label="玩法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/></svg><span>玩法</span></button>
 <button id="save" aria-label="导出画作与日记"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导出画作与日记</span></button></nav>
 <footer><section><div id="colors"></div><i></i>
@@ -74,7 +75,7 @@ function solstice(y){
 const today=beijingDay(),year=Number(today.slice(0,4)),season=today>=solstice(year)?year:year-1,start=solstice(season)
 const dayIndex=Math.round((Date.parse(today+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000)
 const open=dayIndex>=0&&dayIndex<81, diaryKey='winter-in-bloom.diary.v1'
-let paintedDays={},viewSeason=season,key='winter-in-bloom.season.'+viewSeason,zoom=1,zoomX=0,zoomY=0,zoomPending=false
+let paintedDays={},viewSeason=season,key='winter-in-bloom.season.'+viewSeason,zoom=1,zoomX=0,zoomY=0,zoomPending=false,paintDate=today,sessionEditDate=null
 
 const inks=['#cc4942','#ef8493','#ec914c','#e9bd45','#94b95e','#4b9d89','#65a9ce','#526ab2','#a577ba']
 let data=Array(81).fill(null),history=[],chosen=0,targets=[],hover=-1,seed=1
@@ -84,7 +85,7 @@ const years=$('#years')
 function populateYears(){let found=new Set([season]);try{for(let i=0;i<localStorage.length;i++){let match=localStorage.key(i)?.match(/^winter-in-bloom\.season\.(\d{4})$/);if(match)found.add(Number(match[1]))}}catch{}
  years.replaceChildren(...[...found].sort((a,b)=>b-a).map(y=>{let o=document.createElement('option');o.value=y;o.textContent=y+' 年冬';return o}));years.value=viewSeason}
 populateYears()
-years.onchange=()=>{viewSeason=Number(years.value);key='winter-in-bloom.season.'+viewSeason;loadSeason();zoom=1;zoomPending=false;zoomX=zoomY=0;$('#zoom').textContent='局部放大';cv.classList.remove('zoomed');draw()}
+years.onchange=()=>{viewSeason=Number(years.value);key='winter-in-bloom.season.'+viewSeason;loadSeason();zoom=1;zoomPending=false;zoomX=zoomY=0;$('#zoom').textContent='局部放大';cv.classList.remove('zoomed');paintDate=today;updateDates();draw()}
 const rand=()=>((seed=seed*16807%2147483647)/2147483647),tau=Math.PI*2
 inks.forEach((col,n)=>{
  let b=document.createElement('button');b.style.setProperty('--c',col);b.title=['朱砂','桃红','柿橙','藤黄','草绿','石绿','天青','群青','丁香'][n];b.setAttribute('aria-label',b.title)
@@ -162,7 +163,16 @@ function render(c,w,h,m,exporting=false){
 
 }
 function draw(){let d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;render(ctx,cv.width,cv.height,r.width<760)}
-function persist(){try{localStorage.setItem(key,JSON.stringify({petals:data,days:paintedDays}))}catch{modal('保存失败','浏览器无法保存记录，请检查存储设置。');return false}draw();$('#undo').disabled=!history.length;return true}
+function updateDates(){
+ let picker=$('#datePicker');picker.hidden=viewSeason!==season||!open
+ let opts=[],end=Math.min(dayIndex,80)
+ if(end>=0){for(let i=end;i>=0;i--){let d=new Date(Date.parse(start+'T00:00:00Z')+i*86400000).toISOString().slice(0,10)
+ if(d===today||paintedDays[d]===undefined){let o=document.createElement('option');o.value=d;o.textContent=d===today?'今天 · '+d:'补画 · '+d;opts.push(o)}}}
+ picker.replaceChildren(...opts);if(!opts.some(o=>o.value===paintDate))paintDate=today;picker.value=paintDate
+ $('#undo').disabled=viewSeason!==season||paintedDays[today]===undefined
+}
+$('#datePicker').onchange=e=>{paintDate=e.target.value}
+function persist(){try{localStorage.setItem(key,JSON.stringify({petals:data,days:paintedDays}))}catch{modal('保存失败','浏览器无法保存记录，请检查存储设置。');return false}updateDates();draw();return true}
 cv.addEventListener('click',e=>{let rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left)*cv.width/rect.width,y=(e.clientY-rect.top)*cv.height/rect.height
  if(zoomPending){zoom=2.5;zoomX=(cv.width/2-x)*zoom;zoomY=(cv.height/2-y)*zoom;zoomPending=false;$('#zoom').textContent='退出放大';cv.classList.add('zoomed');draw();return}
  if(dragged){dragged=false;return}
@@ -174,10 +184,11 @@ cv.addEventListener('click',e=>{let rect=cv.getBoundingClientRect(),x=(e.clientX
  }
  if(viewSeason!==season){modal('往年画作','这是一幅往年画作，可以点击已上色的花瓣查看日记。');return}
  if(!open){modal('静候冬至','消寒图在每年冬至起的 81 天开放。');return}
- if(paintedDays[today]!==undefined){modal('今日已落一笔','点刚刚上色的花瓣，可以打开今天的日记。明天再来为另一片花瓣上色吧。');return}
- data[a.id]=chosen;paintedDays[today]=a.id
- if(persist())openDiary(today)
- else{data[a.id]=null;delete paintedDays[today];draw()}
+ if(!paintDate||paintDate>today||paintDate<start){modal('请选择日期','请选择今天或一个尚未上色的日期。');return}
+ if(paintedDays[paintDate]!==undefined){modal('这一天已上色','可以在日期选单中选择漏掉的日子补画。');return}
+ let paintedDate=paintDate;data[a.id]=chosen;paintedDays[paintedDate]=a.id
+ if(persist()){sessionEditDate=paintedDate;openDiary(paintedDate)}
+ else{data[a.id]=null;delete paintedDays[paintedDate];draw()}
  return}}})
 let dragged=false,dragPoint=null
 $('#zoom').onclick=()=>{if(zoom>1||zoomPending){zoom=1;zoomPending=false;zoomX=zoomY=0;$('#zoom').textContent='局部放大';cv.classList.remove('zoomed');draw()}else{zoomPending=true;$('#zoom').textContent='点击画面放大'}}
@@ -187,15 +198,22 @@ cv.addEventListener('pointerup',()=>{dragPoint=null})
 cv.addEventListener('pointercancel',()=>{dragPoint=null})
 let dlg=$('#messageDialog'),act=null
 function modal(title,body,fn){$('#messageDialog h2').textContent=title;$('#messageDialog p').textContent=body;act=fn;$('#ok').textContent=fn?'确认':'知道了';$('#cancel').hidden=!fn;dlg.showModal()}
-$('#help').onclick=()=>modal('九九消寒图','冬至起，每天为一片花瓣添上颜色。九朵花、八十一瓣，待花开满，春天也近了。选择下方颜色，再点花瓣即可。上色后写下日记，日后点这片花瓣就能查看。每年冬至起的 81 天开放，每天只能画一瓣。日记与进度保存在当前浏览器，清除浏览器数据会丢失。日期按北京时间计算。')
-$('#reset').hidden=true;$('#undo').hidden=true
+$('#help').onclick=()=>modal('九九消寒图','冬至起，每天为一片花瓣添上颜色。九朵花、八十一瓣，待花开满，春天也近了。选择下方颜色，再点花瓣即可。上色后写下日记，日后点这片花瓣就能查看。每年冬至起的 81 天开放，每个日期对应一片花瓣，可以补画漏掉的日期，今天的花瓣可以撤回重画。日记与进度保存在当前浏览器，清除浏览器数据会丢失。日期按北京时间计算。')
+$('#reset').hidden=true;$('#undo').hidden=false
+$('#undo').title='撤回今天的花瓣';$('#undo').setAttribute('aria-label','撤回今天的花瓣')
+$('#undo').onclick=()=>{if(viewSeason!==season||paintedDays[today]===undefined)return
+ modal('撤回今天的花瓣？','今天的花瓣会恢复空白。日记会保留，重画后可以继续编辑。之前日期的花瓣不会改变。',()=>{
+ let id=paintedDays[today],old=data[id];data[id]=null;delete paintedDays[today]
+ if(!persist()){data[id]=old;paintedDays[today]=id;draw()}else{paintDate=today;sessionEditDate=null;updateDates()}
+ })}
+updateDates()
 $('#ok').onclick=()=>{if(act)act();dlg.close()};$('#cancel').onclick=()=>dlg.close()
 let entries={}
 try{entries=JSON.parse(localStorage.getItem(diaryKey))||{}}catch{}
 const diary=$('#diaryDialog'),dateInput=$('#diaryDate'),diaryText=$('#diaryText')
 function showEntry(){
  const date=dateInput.value,hasPetal=paintedDays[date]!==undefined
- const editable=viewSeason===season&&open&&date===today&&hasPetal
+ const editable=viewSeason===season&&open&&(date===today||date===sessionEditDate)&&hasPetal
  diaryText.value=entries[date]||''
  diaryText.readOnly=!editable
  $('#diarySave').hidden=!editable
@@ -208,8 +226,8 @@ $('#diaryOpen').onclick=()=>{
 }
 dateInput.onchange=showEntry
 function saveEntry(){
- if(!(viewSeason===season&&open&&dateInput.value===today&&paintedDays[today]!==undefined))return
- entries[today]=diaryText.value
+ if(!(viewSeason===season&&open&&(dateInput.value===today||dateInput.value===sessionEditDate)&&paintedDays[dateInput.value]!==undefined))return
+ entries[dateInput.value]=diaryText.value
  try{localStorage.setItem(diaryKey,JSON.stringify(entries));$('#diaryStatus').textContent='已保存在当前浏览器。'}catch{$('#diaryStatus').textContent='保存失败，请检查浏览器存储空间。'}
 }
 $('#diarySave').onclick=()=>{saveEntry();if($('#diaryStatus').textContent.startsWith('已保存'))diary.close()}
