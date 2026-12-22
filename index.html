@@ -38,6 +38,23 @@ dialog[open]{animation:arrive .25s ease both}
 
 textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;border:1px solid #cbb8aa;border-radius:8px;background:#fffdfa;font:inherit;resize:vertical} input{padding:7px;border:1px solid #cbb8aa;border-radius:6px;font:inherit} dialog::backdrop{background:#39281f55}
 
+
+#notebookDialog{width:min(91vw,440px);padding:30px 32px 22px;background:#fffaf2}
+#notebookDialog h2{font-size:26px;letter-spacing:.16em}
+.notebook-kicker{color:#b18d7e;letter-spacing:.16em;font-size:12px}
+.notebook-caption{font-size:14px;color:#a08b7f;margin:8px 0 18px}
+#notebookClose{font:28px/1 sans-serif;border:0;color:#9b8175;margin:0;padding:2px 4px}
+.notebook-list{max-height:min(53vh,420px);overflow-y:auto;border-top:1px solid #eadbd1}
+.notebook-entry{width:100%;display:flex;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid #f0e4db;padding:14px 3px;margin:0;gap:12px}
+.notebook-entry:hover{transform:none;background:#f8eee7}
+.notebook-entry-text{min-width:0;display:block}
+.notebook-entry-date{display:block;font:15px Georgia,serif;letter-spacing:.03em;color:#75594d}
+.notebook-entry-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:290px;font-size:14px;color:#ab9184;margin-top:4px}
+.notebook-arrow{font:22px serif;color:#c4a89b}
+.notebook-empty{color:#a48a7c;text-align:center;padding:38px 10px;font-size:15px;line-height:2}
+.notebook-foot{font-size:12px;color:#b09a8e;margin:16px 0 0}
+#diaryBack{font-size:14px;color:#96786b}
+
 #calendarDialog{width:min(91vw,390px);padding:29px 30px 24px;background:#fffaf2}
 .calendar-heading{display:flex;justify-content:space-between;align-items:flex-start}
 .calendar-heading small{color:#b18d7e;letter-spacing:.16em;font-size:12px}
@@ -75,20 +92,25 @@ footer{bottom:3%}canvas{height:calc(100% - 86px)}#msg{bottom:calc(3% + 67px)}
 }
 </style>
 <main><button id="datePicker" aria-label="打开日历，选择上色日期"><span aria-hidden="true">✿</span><span id="pickedDate"></span></button><button id="zoom">局部放大</button><canvas aria-label="九朵梅花，先选颜色，再点花瓣上色"></canvas>
-<nav><select id="years" aria-label="选择画作年份"></select><button id="diaryOpen">日记</button><button id="help" aria-label="玩法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/></svg><span>玩法</span></button>
+<nav><select id="years" aria-label="选择画作年份"></select><button id="diaryOpen">日记本</button><button id="help" aria-label="玩法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/></svg><span>玩法</span></button>
 <button id="save" aria-label="导出画作与日记"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导出画作与日记</span></button></nav>
 <footer><section><div id="colors"></div><i></i>
 <button id="undo" title="撤销" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6m-6-6h11q7 0 7 8"/></svg></button>
 <button id="reset" title="重新开始" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .8 6"/></svg></button></section></footer>
 <div id="msg" role="status"></div></main>
-<dialog id="calendarDialog" aria-labelledby="calendarTitle">
+<dialog id="notebookDialog" aria-labelledby="notebookTitle">
+<div class="calendar-heading"><div><small class="notebook-kicker">一瓣一日 · 留住冬天</small><h2 id="notebookTitle">冬日手记</h2></div><button id="notebookClose" aria-label="关闭日记本">×</button></div>
+<p class="notebook-caption">翻阅每一片花瓣里的时光</p>
+<div id="notebookList" class="notebook-list"></div>
+<p class="notebook-foot">日记保存在当前浏览器中</p>
+</dialog><dialog id="calendarDialog" aria-labelledby="calendarTitle">
 <div class="calendar-heading"><div><small>一瓣一日 · 岁岁消寒</small><h2 id="calendarTitle">消寒日历</h2></div><button id="calendarClose" aria-label="关闭日历">×</button></div>
 <p class="calendar-caption">选择今天，或补画错过的日子</p>
 <div class="calendar-month"><button id="prevMonth" aria-label="上个月">‹</button><strong id="monthTitle"></strong><button id="nextMonth" aria-label="下个月">›</button></div>
 <div class="calendar-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
 <div id="calendarGrid" class="calendar-grid"></div>
 <p class="calendar-legend"><span class="legend-dot"></span> 已画 <span class="legend-red">未画</span> <span class="legend-ring"></span> 今日 <span class="legend-muted">浅色日期暂不可选</span></p>
-</dialog><dialog id="diaryDialog"><h2>冬日手记</h2><p class="diary-intro">一瓣一日，写下此刻的心情</p><input id="diaryDate" type="date" aria-label="选择日期"><textarea id="diaryText" rows="8" placeholder="写下今天的心情……" aria-label="日记内容"></textarea><p id="diaryStatus"></p><button id="diarySave">保存</button><button id="diaryClose">关闭</button></dialog><dialog id="messageDialog"><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
+</dialog><dialog id="diaryDialog"><h2>冬日手记</h2><p class="diary-intro">一瓣一日，写下此刻的心情</p><input id="diaryDate" type="date" aria-label="选择日期"><textarea id="diaryText" rows="8" placeholder="写下今天的心情……" aria-label="日记内容"></textarea><p id="diaryStatus"></p><button id="diarySave">保存</button><button id="diaryClose">关闭</button><button id="diaryBack">返回日记本</button></dialog><dialog id="messageDialog"><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
 <script>
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d')
 function beijingDay(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
@@ -278,10 +300,35 @@ function showEntry(){
  $('#diaryStatus').textContent=!hasPetal?'这一天还没有上色的花瓣。':editable?'日记保存在当前浏览器。':(entries[date]?'这是一篇过去的日记。':'这片花瓣还没有日记。')
 }
 function openDiary(date){dateInput.value=date;dateInput.max=today;showEntry();if(!diary.open)diary.showModal()}
-$('#diaryOpen').onclick=()=>{
- if(viewSeason!==season||paintedDays[today]===undefined){modal('先画一瓣','选择一种颜色，为今天的花瓣上色后，就可以写日记。');return}
- openDiary(today)
+const notebook=$('#notebookDialog')
+function getNotebookDays(){
+ let days=new Set(Object.keys(entries).filter(date=>entries[date]?.trim()))
+ try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i)
+ if(/^winter-in-bloom\.season\.\d{4}$/.test(k)){let stored=JSON.parse(localStorage.getItem(k));for(let date of Object.keys(stored?.days||{}))days.add(date)}}}catch{}
+ return [...days].sort().reverse()
 }
+function showNotebook(){
+ let list=$('#notebookList');list.replaceChildren();let dates=getNotebookDays()
+ if(!dates.length){let empty=document.createElement('div');empty.className='notebook-empty';empty.textContent='还没有写下的冬日。\n画下一瓣后，就能在这里记录。';empty.style.whiteSpace='pre-line';list.append(empty)}
+ for(let date of dates){
+  let button=document.createElement('button');button.className='notebook-entry'
+  let wrap=document.createElement('span');wrap.className='notebook-entry-text'
+  let day=document.createElement('span');day.className='notebook-entry-date';day.textContent=date.replaceAll('-',' / ')
+  let preview=document.createElement('span');preview.className='notebook-entry-preview';preview.textContent=entries[date]?.trim().replace(/\s+/g,' ')||'这一瓣还没有写下日记'
+  let arrow=document.createElement('span');arrow.className='notebook-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›'
+  wrap.append(day,preview);button.append(wrap,arrow)
+  button.onclick=()=>{
+   let y=Number(date.slice(0,4)),recordSeason=date>=solstice(y)?y:y-1
+   if(viewSeason!==recordSeason){viewSeason=recordSeason;key='winter-in-bloom.season.'+viewSeason;loadSeason();populateYears();years.value=String(viewSeason);updateDates();draw()}
+   notebook.close();openDiary(date)
+  }
+  list.append(button)
+ }
+ if(!notebook.open)notebook.showModal()
+}
+$('#diaryOpen').onclick=showNotebook
+$('#notebookClose').onclick=()=>notebook.close()
+$('#diaryBack').onclick=()=>{diary.close();showNotebook()}
 dateInput.onchange=showEntry
 function saveEntry(){
  if(!(viewSeason===season&&open&&(dateInput.value===today||dateInput.value===sessionEditDate)&&paintedDays[dateInput.value]!==undefined))return
