@@ -60,8 +60,8 @@ const painting=new Image();painting.src='painting.jpg';painting.onload=()=>draw(
 function render(c,w,h,m,exporting=false){
  c.resetTransform();c.clearRect(0,0,w,h);if(!exporting)targets=[]
  c.fillStyle='#f8ede6';c.fillRect(0,0,w,h)
- let scale=Math.min(w/4080,h/3060), ox=(w-4080*scale)/2,oy=(h-3060*scale)/2
- c.translate(ox,oy);c.scale(scale,scale)
+ let scale=Math.min(w/3060,h/4080), ox=(w-3060*scale)/2,oy=(h-4080*scale)/2
+ c.translate(ox,oy);c.scale(scale,scale);c.translate(3060,0);c.rotate(Math.PI/2)
  if(painting.complete&&painting.naturalWidth)c.drawImage(painting,0,0,4080,3060)
  const flowers=[[1955,520,200],[1280,1070,205],[2520,1020,200],[3120,1060,200],[580,1560,205],[1230,1900,195],[2200,1690,200],[2530,2190,195],[3180,1940,210]]
  flowers.forEach(([x,y,r],f)=>{
@@ -86,6 +86,6 @@ $('#help').onclick=()=>modal('九九消寒图','冬至起，每天为一片花�
 $('#reset').onclick=()=>modal('重新开始？','当前的上色记录将被清空。',()=>{history.push([...data]);data.fill(null);persist()})
 $('#ok').onclick=()=>{if(act)act();dlg.close()};$('#cancel').onclick=()=>dlg.close()
 $('#undo').onclick=()=>{if(history.length){data=history.pop();persist()}}
-$('#save').onclick=()=>{let out=document.createElement('canvas'),mobile=innerWidth<760;out.width=2400;out.height=1800;render(out.getContext('2d'),out.width,out.height,mobile,true);let a=document.createElement('a');a.download='九九消寒图.png';a.href=out.toDataURL();a.click()}
+$('#save').onclick=()=>{let out=document.createElement('canvas'),mobile=innerWidth<760;out.width=1800;out.height=2400;render(out.getContext('2d'),out.width,out.height,mobile,true);let a=document.createElement('a');a.download='九九消寒图.png';a.href=out.toDataURL();a.click()}
 window.addEventListener('resize',draw);document.fonts.ready.then(draw);draw()
 </script></html>
