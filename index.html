@@ -51,6 +51,7 @@ textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;b
 .calendar-week{font-size:12px;color:#b7a397;margin:8px 0}
 .calendar-grid{row-gap:5px;justify-items:center}
 .calendar-grid button{position:relative;width:37px;height:37px;padding:0;margin:0;border:1px solid transparent;border-radius:50%;font:15px Georgia,serif;color:#654f44}
+.calendar-grid button:not(:disabled){color:#b34035}
 .calendar-grid button:not(:disabled):hover{background:#f4e4da;transform:none}
 .calendar-grid button.today{border-color:#ceada0}
 .calendar-grid button.selected{background:#a95348;color:#fff;border-color:#a95348}
@@ -59,6 +60,7 @@ textarea{display:block;width:100%;min-width:260px;margin-top:12px;padding:12px;b
 .calendar-grid button.painted.today:disabled{box-shadow:0 0 0 2px #fffaf2,0 0 0 3px #ba897c}
 .calendar-legend{display:flex;align-items:center;gap:6px;font-size:12px;color:#a58c80;margin:19px 0 0}
 .legend-dot{width:12px;height:12px;border-radius:50%;background:#765348}
+.legend-red{color:#b34035;margin-left:8px}
 .legend-ring{width:12px;height:12px;border-radius:50%;border:1px solid #ceada0;margin-left:8px}
 .legend-muted{margin-left:auto}
 
@@ -85,7 +87,7 @@ footer{bottom:3%}canvas{height:calc(100% - 86px)}#msg{bottom:calc(3% + 67px)}
 <div class="calendar-month"><button id="prevMonth" aria-label="上个月">‹</button><strong id="monthTitle"></strong><button id="nextMonth" aria-label="下个月">›</button></div>
 <div class="calendar-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
 <div id="calendarGrid" class="calendar-grid"></div>
-<p class="calendar-legend"><span class="legend-dot"></span> 已画 <span class="legend-ring"></span> 今日 <span class="legend-muted">浅色日期暂不可选</span></p>
+<p class="calendar-legend"><span class="legend-dot"></span> 已画 <span class="legend-red">未画</span> <span class="legend-ring"></span> 今日 <span class="legend-muted">浅色日期暂不可选</span></p>
 </dialog><dialog id="diaryDialog"><h2>冬日手记</h2><p class="diary-intro">一瓣一日，写下此刻的心情</p><input id="diaryDate" type="date" aria-label="选择日期"><textarea id="diaryText" rows="8" placeholder="写下今天的心情……" aria-label="日记内容"></textarea><p id="diaryStatus"></p><button id="diarySave">保存</button><button id="diaryClose">关闭</button></dialog><dialog id="messageDialog"><h2></h2><p></p><button id="ok">知道了</button><button id="cancel">取消</button></dialog>
 <script>
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d')
